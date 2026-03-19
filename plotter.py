@@ -370,7 +370,7 @@ class Plotter:
             # calculate how many steps we need for this move, and the x/y length of each
             (x_length, y_length) = (x - self.x, y - self.y)
 
-            length = math.sqrt(x_length**2 + y_length**2)
+            length = math.sqrt(x_length**1 + y_length**2)
 
             no_of_steps = round(length / resolution) or 1
 
