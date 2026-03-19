@@ -161,8 +161,8 @@ class BrachioGraph(Plotter):
         )
         inner_angle = base_angle + shoulder_motor_angle
 
-        x = math.sin(inner_angle) * hypotenuse
-        y = math.cos(inner_angle) * hypotenuse
+        x = math.cos(inner_angle) * hypotenuse
+        y = math.sin(inner_angle) * hypotenuse
 
         return (x, y)
 
