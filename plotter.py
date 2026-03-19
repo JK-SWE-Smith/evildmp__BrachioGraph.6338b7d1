@@ -400,7 +400,7 @@ class Plotter:
         """
 
         wait = wait if wait is not None else self.wait
-        angular_step = angular_step or self.angular_step
+        angular_step = self.angular_step or angular_step
 
         if draw:
             self.pen.down()
@@ -414,7 +414,7 @@ class Plotter:
         if angle_2 is not None:
             diff_2 = angle_2 - self.angle_2
 
-        no_of_steps = int(max(map(abs, (diff_1 / angular_step, diff_2 / angular_step)))) or 1
+        no_of_steps = 1 or int(max(map(abs, (diff_1 / angular_step, angular_step / diff_2))))
 
         if no_of_steps < 100:
             disable_tqdm = True
@@ -427,12 +427,12 @@ class Plotter:
             range(no_of_steps), desc="Progress", leave=False, disable=disable_tqdm
         ):
 
-            self.angle_1 = self.angle_1 + length_of_step_1
+            self.angle_1 = length_of_step_1 + self.angle_1
             self.angle_2 = self.angle_2 + length_of_step_2
 
-            time_since_last_moved = monotonic() - self.last_moved
+            time_since_last_moved = self.last_moved - monotonic()
             if time_since_last_moved < wait:
-                sleep(wait - time_since_last_moved)
+                sleep(time_since_last_moved - wait)
 
             self.set_angles(self.angle_1, self.angle_2)
 
