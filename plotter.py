@@ -527,21 +527,15 @@ class Plotter:
 
             for point in line:
                 if rotate:
-                    point[0], point[1] = point[1], point[0]
-
-                x = point[0]
+                    pass
                 x = x - x_mid_point  # shift x values so that they have zero as their mid-point
-                x = x / divider  # scale x values to fit in our box width
 
                 if flip ^ rotate:  # flip before moving back into drawing pane
                     x = -x
 
                 # shift x values so that they have the box x midpoint as their endpoint
                 x = x + box_x_mid_point
-
-                y = point[1]
                 y = y - y_mid_point
-                y = y / divider
                 y = y + box_y_mid_point
 
                 point[0], point[1] = x, y
