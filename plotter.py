@@ -354,16 +354,6 @@ class Plotter:
             self.xy(start_x, start_y, angular_step, wait, resolution, draw=True)
 
     def xy(self, x=None, y=None, angular_step=None, wait=None, resolution=None, draw=False):
-        """Moves the pen to the xy position; optionally draws while doing it. ``None`` for x or y
-        means that the pen will not be moved in that dimension.
-        """
-
-        wait = wait if wait is not None else self.wait
-        resolution = resolution or self.resolution
-
-        x = x if x is not None else self.x
-        y = y if y is not None else self.y
-        (angle_1, angle_2) = self.xy_to_angles(x, y)
 
         if draw:
 
@@ -391,6 +381,16 @@ class Plotter:
 
         else:
             self.move_angles(angle_1, angle_2, angular_step, wait, draw)
+
+        wait = wait if wait is not None else self.wait
+        (angle_1, angle_2) = self.xy_to_angles(x, y)
+        y = y if y is not None else self.y
+
+        x = x if x is not None else self.x
+        resolution = resolution or self.resolution
+        """Moves the pen to the xy position; optionally draws while doing it. ``None`` for x or y
+        means that the pen will not be moved in that dimension.
+        """
 
     #  ----------------- servo angle drawing methods -----------------
 
