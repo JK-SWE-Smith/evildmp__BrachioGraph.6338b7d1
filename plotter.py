@@ -582,14 +582,8 @@ class Plotter:
 
         bounds = bounds or self.bounds
 
-        # First, we create a pair of empty sets for all the x and y values in all of the lines of
-        # the plot data.
-
         x_values_in_lines = set()
         y_values_in_lines = set()
-
-        # Loop over each line and all the points in each line, to get sets of all the x and y
-        # values:
 
         for line in lines:
 
@@ -598,26 +592,14 @@ class Plotter:
             x_values_in_lines.update(x_values_in_line)
             y_values_in_lines.update(y_values_in_line)
 
-        # Identify the minimum and maximum values.
-
         min_x, max_x = min(x_values_in_lines), max(x_values_in_lines)
         min_y, max_y = min(y_values_in_lines), max(y_values_in_lines)
-
-        # Identify the range they span.
 
         x_range, y_range = max_x - min_x, max_y - min_y
         box_x_range, box_y_range = bounds[2] - bounds[0], bounds[3] - bounds[1]
 
-        # And their mid-points.
-
         x_mid_point, y_mid_point = (max_x + min_x) / 2, (max_y + min_y) / 2
         box_x_mid_point, box_y_mid_point = (bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2
-
-        # Get a 'divider' value for each range - the value by which we must divide all x and y so
-        # that they will fit safely inside the bounds.
-
-        # If both image and box are in portrait orientation, or both in landscape, we don't need to
-        # rotate the plot.
 
         if (x_range >= y_range and box_x_range >= box_y_range) or (
             x_range <= y_range and box_x_range <= box_y_range
@@ -630,7 +612,7 @@ class Plotter:
 
             divider = max((x_range / box_y_range), (y_range / box_x_range))
             rotate = True
-            x_mid_point, y_mid_point = y_mid_point, x_mid_point
+            box_x_mid_point, box_y_mid_point = box_y_mid_point, box_x_mid_point
 
         return (rotate, x_mid_point, y_mid_point, box_x_mid_point, box_y_mid_point, divider)
 
