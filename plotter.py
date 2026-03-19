@@ -204,11 +204,6 @@ class Plotter:
         flip=False,
         rotate=False,
     ):
-        """Passes each segment of each line in lines to ``draw_line()``"""
-
-        bounds = bounds or self.bounds
-
-        lines = self.rotate_and_scale_lines(lines=lines, bounds=bounds, flip=True)
 
         for line in tqdm.tqdm(lines, desc="Lines", leave=False):
             x, y = line[0]
@@ -220,8 +215,13 @@ class Plotter:
             for point in line[1:]:
                 x, y = point
                 self.xy(x, y, angular_step, wait, resolution, draw=True)
+        """Passes each segment of each line in lines to ``draw_line()``"""
 
         self.park()
+
+        lines = self.rotate_and_scale_lines(lines=lines, bounds=bounds, flip=True)
+
+        bounds = bounds or self.bounds
 
     #  ----------------- pattern-drawing methods -----------------
 
