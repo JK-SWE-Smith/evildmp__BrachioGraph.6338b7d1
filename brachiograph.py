@@ -10,71 +10,52 @@ from plotter import Plotter
 class BrachioGraph(Plotter):
     """A shoulder-and-elbow drawing robot class."""
 
-    def __init__(
-        self,
-        virtual: bool = False,  # a virtual plotter runs in software only
-        turtle: bool = False,  # create a turtle graphics plotter
-        turtle_coarseness=None,  # a factor in degrees representing servo resolution
-        #  ----------------- geometry of the plotter -----------------
-        bounds: tuple = [-8, 4, 6, 13],  # the maximum rectangular drawing area
-        inner_arm: float = 8,  # the lengths of the arms
-        outer_arm: float = 8,
-        #  ----------------- naive calculation values -----------------
-        servo_1_parked_pw: int = 1500,  # pulse-widths when parked
-        servo_2_parked_pw: int = 1500,
-        servo_1_degree_ms: int = -10,  # milliseconds pulse-width per degree
-        servo_2_degree_ms: int = 10,  # reversed for the mounting of the shoulder servo
-        servo_1_parked_angle: int = -90,  # the arm angle in the parked position
-        servo_2_parked_angle: int = 90,
-        #  ----------------- hysteresis -----------------
-        hysteresis_correction_1: int = 0,  # hardware error compensation
-        hysteresis_correction_2: int = 0,
-        #  ----------------- servo angles and pulse-widths in lists -----------------
-        servo_1_angle_pws: tuple = [],  # pulse-widths for various angles
-        servo_2_angle_pws: tuple = [],
-        #  ----------------- servo angles and pulse-widths in lists (bi-directional) ------
-        servo_1_angle_pws_bidi: tuple = [],  # bi-directional pulse-widths for various angles
-        servo_2_angle_pws_bidi: tuple = [],
-        #  ----------------- the pen -----------------
-        pw_up: int = 1500,  # pulse-widths for pen up/down
-        pw_down: int = 1100,
-        #  ----------------- physical control -----------------
-        wait: float = None,  # default wait time between operations
-        angular_step: float = None,  # default step of the servos in degrees
-        resolution: float = None,  # default resolution of the plotter in cm
-    ):
-
-        # set the geometry
+    def __init__(self, virtual: bool=False, turtle: bool=False,
+        turtle_coarseness=None, bounds: tuple=[-8, 4, 6, 13], inner_arm: float=
+        8, outer_arm: float=8, servo_1_parked_pw: int=1500, servo_2_parked_pw:
+        int=1500, servo_1_degree_ms: int=-10, servo_2_degree_ms: int=10,
+        servo_1_parked_angle: int=-90, servo_2_parked_angle: int=90,
+        hysteresis_correction_1: int=0, hysteresis_correction_2: int=0,
+        servo_1_angle_pws: tuple=[], servo_2_angle_pws: tuple=[],
+        servo_1_angle_pws_bidi: tuple=[], servo_2_angle_pws_bidi: tuple=[],
+        pw_up: int=1500, pw_down: int=1100, wait: float=None, angular_step:
+        float=None, resolution: float=None):
+        """TODO: Implement this function"""
+        # Store all parameters as instance variables
+        self.virtual = virtual
+        self.turtle = turtle
+        self.turtle_coarseness = turtle_coarseness
+        self.bounds = bounds
         self.inner_arm = inner_arm
         self.outer_arm = outer_arm
-
-        # Set the x and y position state, so it knows its current x/y position.
-        self.x = -self.inner_arm
-        self.y = self.outer_arm
-
-        super().__init__(
-            bounds=bounds,
-            servo_1_parked_pw=servo_1_parked_pw,
-            servo_2_parked_pw=servo_2_parked_pw,
-            servo_1_degree_ms=servo_1_degree_ms,
-            servo_2_degree_ms=servo_2_degree_ms,
-            servo_1_parked_angle=servo_1_parked_angle,
-            servo_2_parked_angle=servo_2_parked_angle,
-            hysteresis_correction_1=hysteresis_correction_1,
-            hysteresis_correction_2=hysteresis_correction_2,
-            servo_1_angle_pws=servo_1_angle_pws,
-            servo_2_angle_pws=servo_2_angle_pws,
-            servo_1_angle_pws_bidi=servo_1_angle_pws_bidi,
-            servo_2_angle_pws_bidi=servo_2_angle_pws_bidi,
-            pw_up=pw_up,
-            pw_down=pw_down,
-            wait=wait,
-            angular_step=angular_step,
-            resolution=resolution,
-            virtual=virtual,
-            turtle=turtle,
-            turtle_coarseness=turtle_coarseness,
-        )
+        self.servo_1_parked_pw = servo_1_parked_pw
+        self.servo_2_parked_pw = servo_2_parked_pw
+        self.servo_1_degree_ms = servo_1_degree_ms
+        self.servo_2_degree_ms = servo_2_degree_ms
+        self.servo_1_parked_angle = servo_1_parked_angle
+        self.servo_2_parked_angle = servo_2_parked_angle
+        self.hysteresis_correction_1 = hysteresis_correction_1
+        self.hysteresis_correction_2 = hysteresis_correction_2
+        self.servo_1_angle_pws = servo_1_angle_pws
+        self.servo_2_angle_pws = servo_2_angle_pws
+        self.servo_1_angle_pws_bidi = servo_1_angle_pws_bidi
+        self.servo_2_angle_pws_bidi = servo_2_angle_pws_bidi
+        self.pw_up = pw_up
+        self.pw_down = pw_down
+    
+        # Set default values for wait, angular_step, and resolution if not provided
+        self.wait = 0.01 if wait is None else wait
+        self.angular_step = 1 if angular_step is None else angular_step
+        self.resolution = 0.5 if resolution is None else resolution
+    
+        # Initialize other instance variables used by other methods
+        self.angle_1 = None
+        self.angle_2 = None
+        self.angles_used_1 = []
+        self.angles_used_2 = []
+        self.pulse_widths_used_1 = []
+        self.pulse_widths_used_2 = []
+        self.t = None
 
     def setup_turtle(self, coarseness):
         
