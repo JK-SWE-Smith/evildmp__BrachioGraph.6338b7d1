@@ -96,16 +96,6 @@ class Plotter:
         self.servo_2_parked_angle = servo_2_parked_angle
         self.hysteresis_correction_2 = hysteresis_correction_2
 
-        if servo_2_angle_pws_bidi:
-            # use the bi-directional values to obtain mean values, and a hysteresis correction value
-            servo_2_angle_pws = []
-            differences = []
-            for angle, pws in servo_2_angle_pws_bidi.items():
-                pw = (pws["acw"] + pws["cw"]) / 2
-                servo_2_angle_pws.append([angle, pw])
-                differences.append((pws["acw"] - pws["cw"]) / 2)
-            self.hysteresis_correction_2 = numpy.mean(differences)
-
         if servo_2_angle_pws:
             servo_2_array = numpy.array(servo_2_angle_pws)
             self.angles_to_pw_2 = numpy.poly1d(
