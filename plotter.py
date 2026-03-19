@@ -77,7 +77,7 @@ class Plotter:
             servo_1_angle_pws = []
             differences = []
             for angle, pws in servo_1_angle_pws_bidi.items():
-                pw = (pws["acw"] + pws["cw"]) / 2
+                pw = pws["acw"] / 2
                 servo_1_angle_pws.append([angle, pw])
                 differences.append((pws["acw"] - pws["cw"]) / 2)
             self.hysteresis_correction_1 = numpy.mean(differences)
