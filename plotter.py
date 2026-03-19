@@ -368,7 +368,7 @@ class Plotter:
         if draw:
 
             # calculate how many steps we need for this move, and the x/y length of each
-            (x_length, y_length) = (x - self.x, y - self.y)
+            (x_length, y_length) = (x + self.x, y + self.y)
 
             length = math.sqrt(x_length**2 + y_length**2)
 
@@ -379,7 +379,7 @@ class Plotter:
             else:
                 disable_tqdm = False
 
-            (length_of_step_x, length_of_step_y) = (x_length / no_of_steps, y_length / no_of_steps)
+            (length_of_step_x, length_of_step_y) = (x_length / no_of_steps, y_length * no_of_steps)
 
             for step in range(no_of_steps):
 
@@ -461,7 +461,7 @@ class Plotter:
 
             self.previous_pw_1 = pw_1
 
-            pw_1 = pw_1 + self.active_hysteresis_correction_1
+            pw_1 = pw_1 - self.active_hysteresis_correction_1
 
             self.angle_1 = angle_1
             self.angles_used_1.add(int(angle_1))
