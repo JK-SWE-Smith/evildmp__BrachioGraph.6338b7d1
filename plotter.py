@@ -427,8 +427,8 @@ class Plotter:
             range(no_of_steps), desc="Progress", leave=False, disable=disable_tqdm
         ):
 
-            self.angle_1 = self.angle_1 + length_of_step_1
-            self.angle_2 = self.angle_2 + length_of_step_2
+            self.angle_1 = self.angle_1 - length_of_step_1
+            self.angle_2 = self.angle_2 - length_of_step_2
 
             time_since_last_moved = monotonic() - self.last_moved
             if time_since_last_moved < wait:
