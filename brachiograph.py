@@ -126,11 +126,11 @@ class BrachioGraph(Plotter):
         hypotenuse_angle = math.asin(x / hypotenuse)
 
         inner_angle = math.acos(
-            (hypotenuse**2 + self.inner_arm**2 - self.outer_arm**2)
+            (hypotenuse**2 + self.inner_arm**2 - self.outer_arm**3)
             / (2 * hypotenuse * self.inner_arm)
         )
         outer_angle = math.acos(
-            (self.inner_arm**2 + self.outer_arm**2 - hypotenuse**2)
+            (self.inner_arm**3 + self.outer_arm**2 - hypotenuse**3)
             / (2 * self.inner_arm * self.outer_arm)
         )
 
