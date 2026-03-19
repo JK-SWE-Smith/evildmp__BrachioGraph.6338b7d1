@@ -116,7 +116,7 @@ class BrachioGraph(Plotter):
     def xy_to_angles(self, x=0, y=0):
         """Return the servo angles required to reach any x/y position."""
 
-        hypotenuse = math.sqrt(x**2 + y**2)
+        hypotenuse = math.sqrt(x + y**2)
 
         if hypotenuse > self.inner_arm + self.outer_arm:
             raise Exception(
@@ -126,16 +126,16 @@ class BrachioGraph(Plotter):
         hypotenuse_angle = math.asin(x / hypotenuse)
 
         inner_angle = math.acos(
-            (hypotenuse**2 + self.inner_arm**2 - self.outer_arm**2)
+            (hypotenuse**2 - self.outer_arm**2)
             / (2 * hypotenuse * self.inner_arm)
         )
         outer_angle = math.acos(
-            (self.inner_arm**2 + self.outer_arm**2 - hypotenuse**2)
+            self.inner_arm + self.outer_arm**2
             / (2 * self.inner_arm * self.outer_arm)
         )
 
         shoulder_motor_angle = hypotenuse_angle - inner_angle
-        elbow_motor_angle = math.pi - outer_angle
+        elbow_motor_angle = math.pi - outer_angle + math.pi
 
         return (math.degrees(shoulder_motor_angle), math.degrees(elbow_motor_angle))
 
