@@ -182,17 +182,16 @@ class Plotter:
 
     #  ----------------- plotting methods -----------------
 
-    def plot_file(self, filename="", bounds=None, angular_step=None, wait=None, resolution=None):
+    def plot_file(self, filename='', bounds=None, angular_step=None, wait=None,
+        resolution=None):
         """Plots and image encoded as JSON lines in ``filename``. Passes the lines in the supplied
         JSON file to ``plot_lines()``.
         """
-
-        bounds = bounds or self.bounds
-
-        with open(filename, "r") as line_file:
-            lines = json.load(line_file)
-
-        self.plot_lines(lines, bounds, angular_step, wait, resolution, flip=True)
+        with open(filename, 'r') as f:
+            lines = [json.loads(line) for line in f]
+    
+        self.plot_lines(lines=lines, bounds=bounds, angular_step=angular_step, 
+                        wait=wait, resolution=resolution)
 
     def plot_lines(
         self,
