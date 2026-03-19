@@ -640,26 +640,15 @@ class Plotter:
         """Applies the supplied pulse-width values to the servos, or pretends to, if we're in
         virtual mode.
         """
-
         if self.virtual:
-
-            if pw_1:
-                if 500 < pw_1 < 2500:
-                    self.virtual_pw_1 = int(pw_1)
-                else:
-                    raise ValueError
-
-            if pw_2:
-                if 500 < pw_2 < 2500:
-                    self.virtual_pw_2 = int(pw_2)
-                else:
-                    raise ValueError
-
+            if pw_1 is not None:
+                self.virtual_pw_1 = pw_1
+            if pw_2 is not None:
+                self.virtual_pw_2 = pw_2
         else:
-
-            if pw_1:
+            if pw_1 is not None:
                 self.rpi.set_servo_pulsewidth(14, pw_1)
-            if pw_2:
+            if pw_2 is not None:
                 self.rpi.set_servo_pulsewidth(15, pw_2)
 
     def get_pulse_widths(self):
