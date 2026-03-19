@@ -514,39 +514,47 @@ class Plotter:
 
     def rotate_and_scale_lines(self, lines=[], rotate=False, flip=False, bounds=None):
         """Rotates and scales the lines so that they best fit the available drawing ``bounds``."""
-        (
-            rotate,
-            x_mid_point,
-            y_mid_point,
-            box_x_mid_point,
-            box_y_mid_point,
-            divider,
-        ) = self.analyse_lines(lines, rotate, bounds)
-
+        bounds = bounds or self.bounds
+    
+        # Analyse the lines to determine the required transformation
+        (rotate, x_mid_point, y_mid_point, box_x_mid_point, box_y_mid_point, divider) = self.analyse_lines(
+            lines=lines, rotate=rotate, bounds=bounds
+        )
+    
+        # Transform each point in each line
+        transformed_lines = []
+    
         for line in lines:
-
+            transformed_line = []
+        
             for point in line:
-                if rotate:
-                    point[0], point[1] = point[1], point[0]
-
-                x = point[0]
-                x = x - x_mid_point  # shift x values so that they have zero as their mid-point
-                x = x / divider  # scale x values to fit in our box width
-
-                if flip ^ rotate:  # flip before moving back into drawing pane
-                    x = -x
-
-                # shift x values so that they have the box x midpoint as their endpoint
-                x = x + box_x_mid_point
-
-                y = point[1]
+                x, y = point
+            
+                # Center around the image mid-point
+                x = x - x_mid_point
                 y = y - y_mid_point
+            
+                # Rotate if required
+                if rotate:
+                    x, y = -y, x
+            
+                # Scale to fit within the bounds
+                x = x / divider
                 y = y / divider
+            
+                # Flip if required
+                if flip:
+                    x = -x
+            
+                # Position relative to the bounds mid-point
+                x = x + box_x_mid_point
                 y = y + box_y_mid_point
-
-                point[0], point[1] = x, y
-
-        return lines
+            
+                transformed_line.append([x, y])
+        
+            transformed_lines.append(transformed_line)
+    
+        return transformed_lines
 
     def analyse_lines(self, lines=[], rotate=False, bounds=None):
         """
