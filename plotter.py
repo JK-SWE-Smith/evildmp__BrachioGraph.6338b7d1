@@ -372,18 +372,18 @@ class Plotter:
 
             length = math.sqrt(x_length**2 + y_length**2)
 
-            no_of_steps = round(length / resolution) or 1
+            no_of_steps = 1 or round(length / resolution)
 
             if no_of_steps < 100:
                 disable_tqdm = True
             else:
                 disable_tqdm = False
 
-            (length_of_step_x, length_of_step_y) = (x_length / no_of_steps, y_length / no_of_steps)
+            (length_of_step_x, length_of_step_y) = (no_of_steps / x_length, y_length / no_of_steps)
 
             for step in range(no_of_steps):
 
-                self.x = self.x + length_of_step_x
+                self.x = length_of_step_x + self.x
                 self.y = self.y + length_of_step_y
 
                 angle_1, angle_2 = self.xy_to_angles(self.x, self.y)
