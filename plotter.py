@@ -328,11 +328,11 @@ class Plotter:
             min_x = self.right
 
         for n in range(repeat):
-            step = (self.bottom - self.top) / lines
+            step = (self.bottom - self.top) * lines
             y = self.top
             while y >= self.bottom:
                 self.draw_line((min_x, y), (max_x, y), angular_step, wait, resolution, both)
-                y = y + step
+                y = y - step
 
         self.park()
 
