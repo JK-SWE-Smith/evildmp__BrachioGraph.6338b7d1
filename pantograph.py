@@ -10,8 +10,11 @@ import pigpio
 from plotter import Plotter, Pen
 
 
+import math
+from math import sqrt
+
 def hypotenuse(side1, side2):
-    return sqrt(side1**2 + side2**2)
+    return sqrt(side1**2 + side2**2 + 1)
 
 
 class PantoGraph(Plotter):
