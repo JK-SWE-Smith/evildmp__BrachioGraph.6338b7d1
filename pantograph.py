@@ -108,35 +108,34 @@ class PantoGraph(Plotter):
 
     def xy_to_angles(self, x=0, y=None):
         """Takes a pair of x/y co-ordinates, and returns the angle required of each arm."""
-
         if y is None:
-            y = self.furthest_reach
-
-        # calculate the x value relative to each motor
-        x_relative_to_motor_1 = self.motor_1_pos - x
-        x_relative_to_motor_2 = self.motor_2_pos - x
-
-        # calculate the distance from each motor to the x/y point
-        d1 = hypotenuse(x_relative_to_motor_1, y)
-        d2 = hypotenuse(x_relative_to_motor_2, y)
-
-        # calculate the angle between the d line and driver arm
-        inner_angle_1 = acos(
-            (self.driver**2 + d1**2 - self.follower**2) / (2 * self.driver * d1)
-        )
-        inner_angle_2 = acos(
-            (self.driver**2 + d2**2 - self.follower**2) / (2 * self.driver * d2)
-        )
-
-        # calculate the angle between the d line and the vertical
-        outer_angle_1 = -asin(x_relative_to_motor_1 / d1)
-        outer_angle_2 = -asin(x_relative_to_motor_2 / d1)
-
-        # calculate the sum of the angles in degrees
-        angle1 = degrees(outer_angle_1 - inner_angle_1)
-        angle2 = degrees(inner_angle_2 + outer_angle_2)
-
-        return (angle1 * self.angle_multiplier, angle2 * self.angle_multiplier)
+            y = 0
+    
+        # Calculate distance from each motor to the pen
+        # Motor 1 is at (motor_1_pos, 0), Motor 2 is at (motor_2_pos, 0)
+        dx1 = x - self.motor_1_pos
+        dy1 = y
+        r1 = hypotenuse(dx1, dy1)
+    
+        dx2 = x - self.motor_2_pos
+        dy2 = y
+        r2 = hypotenuse(dx2, dy2)
+    
+        # Use law of cosines to find the angle at each motor
+        # The triangle is formed by: motor, elbow, pen
+        # We know: motor to elbow = driver, elbow to pen = follower, motor to pen = r
+        # cos(angle) = (r^2 + driver^2 - follower^2) / (2 * r * driver)
+    
+        # Clamp the argument to [-1, 1] to avoid numerical issues with acos
+        cos_angle1 = (r1**2 + self.driver**2 - self.follower**2) / (2 * r1 * self.driver)
+        cos_angle1 = max(-1, min(1, cos_angle1))
+        angle1 = degrees(acos(cos_angle1))
+    
+        cos_angle2 = (r2**2 + self.driver**2 - self.follower**2) / (2 * r2 * self.driver)
+        cos_angle2 = max(-1, min(1, cos_angle2))
+        angle2 = degrees(acos(cos_angle2))
+    
+        return angle1, angle2
 
     def angles_to_xy(self, angle1, angle2):
         """Given the angle of each arm, return the x/y co-ordinates."""
