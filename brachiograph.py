@@ -135,7 +135,7 @@ class BrachioGraph(Plotter):
         )
 
         shoulder_motor_angle = hypotenuse_angle - inner_angle
-        elbow_motor_angle = math.pi - outer_angle
+        elbow_motor_angle = math.pi - outer_angle + math.pi
 
         return (math.degrees(shoulder_motor_angle), math.degrees(elbow_motor_angle))
 
