@@ -579,60 +579,71 @@ class Plotter:
                 ],
             ]
         """
-
+        # Get bounds or use default
         bounds = bounds or self.bounds
-
-        # First, we create a pair of empty sets for all the x and y values in all of the lines of
-        # the plot data.
-
-        x_values_in_lines = set()
-        y_values_in_lines = set()
-
-        # Loop over each line and all the points in each line, to get sets of all the x and y
-        # values:
-
+    
+        # Find min and max x and y values in the lines
+        min_x = min_y = float('inf')
+        max_x = max_y = float('-inf')
+    
         for line in lines:
-
-            x_values_in_line, y_values_in_line = zip(*line)
-
-            x_values_in_lines.update(x_values_in_line)
-            y_values_in_lines.update(y_values_in_line)
-
-        # Identify the minimum and maximum values.
-
-        min_x, max_x = min(x_values_in_lines), max(x_values_in_lines)
-        min_y, max_y = min(y_values_in_lines), max(y_values_in_lines)
-
-        # Identify the range they span.
-
-        x_range, y_range = max_x - min_x, max_y - min_y
-        box_x_range, box_y_range = bounds[2] - bounds[0], bounds[3] - bounds[1]
-
-        # And their mid-points.
-
-        x_mid_point, y_mid_point = (max_x + min_x) / 2, (max_y + min_y) / 2
-        box_x_mid_point, box_y_mid_point = (bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2
-
-        # Get a 'divider' value for each range - the value by which we must divide all x and y so
-        # that they will fit safely inside the bounds.
-
-        # If both image and box are in portrait orientation, or both in landscape, we don't need to
-        # rotate the plot.
-
-        if (x_range >= y_range and box_x_range >= box_y_range) or (
-            x_range <= y_range and box_x_range <= box_y_range
-        ):
-
-            divider = max((x_range / box_x_range), (y_range / box_y_range))
-            rotate = False
-
+            for point in line:
+                x, y = point
+                min_x = min(min_x, x)
+                max_x = max(max_x, x)
+                min_y = min(min_y, y)
+                max_y = max(max_y, y)
+    
+        # Calculate image dimensions
+        image_width = max_x - min_x
+        image_height = max_y - min_y
+    
+        # Get bounds dimensions
+        box_left, box_bottom, box_right, box_top = bounds
+        box_width = box_right - box_left
+        box_height = box_top - box_bottom
+    
+        # Determine if rotation is needed by comparing aspect ratios
+        # If the image is wider than tall but the bounds are taller than wide (or vice versa),
+        # rotation would help fit the image better
+        if not rotate:
+            image_aspect = image_width / image_height if image_height else 0
+            box_aspect = box_width / box_height if box_height else 0
+        
+            # If the aspect ratios are very different, rotation might help
+            # Specifically, if rotating the image (swapping width/height) would give a better fit
+            rotated_image_aspect = image_height / image_width if image_width else 0
+        
+            # Check if rotating would make the aspect ratio closer to the box
+            if abs(rotated_image_aspect - box_aspect) < abs(image_aspect - box_aspect):
+                rotate = True
+    
+        # Calculate mid-points of the image
+        x_mid_point = (min_x + max_x) / 2
+        y_mid_point = (min_y + max_y) / 2
+    
+        # Calculate mid-points of the bounds
+        box_x_mid_point = (box_left + box_right) / 2
+        box_y_mid_point = (box_bottom + box_top) / 2
+    
+        # Calculate the divider (scaling factor)
+        # We need to scale the image to fit within the bounds
+        if rotate:
+            # If rotated, we compare image height to box width and image width to box height
+            width_ratio = image_height / box_width if box_width else 0
+            height_ratio = image_width / box_height if box_height else 0
         else:
-
-            divider = max((x_range / box_y_range), (y_range / box_x_range))
-            rotate = True
-            x_mid_point, y_mid_point = y_mid_point, x_mid_point
-
-        return (rotate, x_mid_point, y_mid_point, box_x_mid_point, box_y_mid_point, divider)
+            width_ratio = image_width / box_width if box_width else 0
+            height_ratio = image_height / box_height if box_height else 0
+    
+        # Use the larger ratio to ensure the image fits entirely within the bounds
+        divider = max(width_ratio, height_ratio)
+    
+        # Avoid division by zero
+        if divider == 0:
+            divider = 1
+    
+        return rotate, x_mid_point, y_mid_point, box_x_mid_point, box_y_mid_point, divider
 
     # ----------------- physical control methods -----------------
 
