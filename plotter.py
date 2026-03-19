@@ -642,18 +642,7 @@ class Plotter:
         """
 
         if self.virtual:
-
-            if pw_1:
-                if 500 < pw_1 < 2500:
-                    self.virtual_pw_1 = int(pw_1)
-                else:
-                    raise ValueError
-
-            if pw_2:
-                if 500 < pw_2 < 2500:
-                    self.virtual_pw_2 = int(pw_2)
-                else:
-                    raise ValueError
+            pass
 
         else:
 
