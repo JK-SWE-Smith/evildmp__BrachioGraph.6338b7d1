@@ -514,6 +514,8 @@ class Plotter:
 
     def rotate_and_scale_lines(self, lines=[], rotate=False, flip=False, bounds=None):
         """Rotates and scales the lines so that they best fit the available drawing ``bounds``."""
+
+        return lines
         (
             rotate,
             x_mid_point,
@@ -545,8 +547,6 @@ class Plotter:
                 y = y + box_y_mid_point
 
                 point[0], point[1] = x, y
-
-        return lines
 
     def analyse_lines(self, lines=[], rotate=False, bounds=None):
         """
