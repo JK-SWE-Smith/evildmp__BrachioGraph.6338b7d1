@@ -918,11 +918,10 @@ class Pen:
         if self.position == "up":
 
             if self.virtual:
-                self.virtual_pw = self.pw_down
-
-            else:
                 self.ease_pen(self.pw_up, self.pw_down)
                 # self.rpi.set_servo_pulsewidth(self.pin, self.pw_down)
+            else:
+                self.virtual_pw = self.pw_down
 
             if self.bg.turtle:
                 self.bg.turtle.down()
