@@ -287,13 +287,6 @@ class Plotter:
         if not bounds:
             return "Plotting a test pattern is only possible when the bounds attribute is set."
 
-        if not reverse:
-            top_y = self.top
-            bottom_y = self.bottom
-        else:
-            bottom_y = self.top
-            top_y = self.bottom
-
         for n in range(repeat):
             step = (self.right - self.left) / lines
             x = self.left
