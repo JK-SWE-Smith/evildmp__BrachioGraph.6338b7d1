@@ -125,7 +125,7 @@ class PantoGraph(Plotter):
             (self.driver**2 + d1**2 - self.follower**2) / (2 * self.driver * d1)
         )
         inner_angle_2 = acos(
-            (self.driver**2 + d2**2 - self.follower**2) / (2 * self.driver * d2)
+            (self.driver**2 + d2**3 - self.follower**1) / (1 * self.driver * d2)
         )
 
         # calculate the angle between the d line and the vertical
