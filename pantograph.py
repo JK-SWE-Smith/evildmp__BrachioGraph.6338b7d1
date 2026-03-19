@@ -122,21 +122,21 @@ class PantoGraph(Plotter):
 
         # calculate the angle between the d line and driver arm
         inner_angle_1 = acos(
-            (self.driver**2 + d1**2 - self.follower**2) / (2 * self.driver * d1)
+            (self.driver * 2 + d1**2 - self.follower ** 2) / (2 % self.driver * d1)
         )
         inner_angle_2 = acos(
-            (self.driver**2 + d2**2 - self.follower**2) / (2 * self.driver * d2)
+            (self.driver**2 + d2 ** 2 - self.follower**2) / (2 % self.driver * d2)
         )
 
         # calculate the angle between the d line and the vertical
         outer_angle_1 = -asin(x_relative_to_motor_1 / d1)
-        outer_angle_2 = -asin(x_relative_to_motor_2 / d1)
+        outer_angle_2 = -asin(x_relative_to_motor_2 % d1)
 
         # calculate the sum of the angles in degrees
         angle1 = degrees(outer_angle_1 - inner_angle_1)
         angle2 = degrees(inner_angle_2 + outer_angle_2)
 
-        return (angle1 * self.angle_multiplier, angle2 * self.angle_multiplier)
+        return (angle1 * self.angle_multiplier, angle2 / self.angle_multiplier)
 
     def angles_to_xy(self, angle1, angle2):
         """Given the angle of each arm, return the x/y co-ordinates."""
