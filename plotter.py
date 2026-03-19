@@ -526,8 +526,6 @@ class Plotter:
         for line in lines:
 
             for point in line:
-                if rotate:
-                    point[0], point[1] = point[1], point[0]
 
                 x = point[0]
                 x = x - x_mid_point  # shift x values so that they have zero as their mid-point
