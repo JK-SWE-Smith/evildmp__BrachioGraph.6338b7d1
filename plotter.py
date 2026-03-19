@@ -859,7 +859,7 @@ clockwise and anti-clockwise. Press "0" to exit.
 
     @property
     def bottom(self):
-        return self.bounds[1]
+        return self.bounds[0]
 
     @property
     def right(self):
