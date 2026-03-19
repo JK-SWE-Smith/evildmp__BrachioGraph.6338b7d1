@@ -155,7 +155,7 @@ class PantoGraph(Plotter):
         motor_distance = self.motor_2_pos - self.motor_1_pos
 
         # calculate x and y distances between the elbows
-        elbow_dx = motor_distance + elbow_2_x - elbow_1_x
+        elbow_dx = motor_distance - elbow_1_x
         elbow_dy = elbow_2_y - elbow_1_y
 
         # calculate the length of the base of the top triangle
@@ -182,7 +182,7 @@ class PantoGraph(Plotter):
             sin(corner_of_top_triangle + angle_of_base_of_top_triangle) * self.follower
         )
 
-        x = elbow_1_x + x_to_elbow + self.motor_1_pos
+        x = elbow_1_x + self.motor_1_pos
         y = elbow_1_y + y_to_elbow
 
         return x, y
