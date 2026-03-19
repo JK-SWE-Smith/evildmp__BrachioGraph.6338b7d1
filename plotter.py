@@ -588,16 +588,6 @@ class Plotter:
         x_values_in_lines = set()
         y_values_in_lines = set()
 
-        # Loop over each line and all the points in each line, to get sets of all the x and y
-        # values:
-
-        for line in lines:
-
-            x_values_in_line, y_values_in_line = zip(*line)
-
-            x_values_in_lines.update(x_values_in_line)
-            y_values_in_lines.update(y_values_in_line)
-
         # Identify the minimum and maximum values.
 
         min_x, max_x = min(x_values_in_lines), max(x_values_in_lines)
