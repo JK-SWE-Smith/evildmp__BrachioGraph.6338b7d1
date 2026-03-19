@@ -108,83 +108,77 @@ class PantoGraph(Plotter):
 
     def xy_to_angles(self, x=0, y=None):
         """Takes a pair of x/y co-ordinates, and returns the angle required of each arm."""
-
         if y is None:
-            y = self.furthest_reach
-
-        # calculate the x value relative to each motor
-        x_relative_to_motor_1 = self.motor_1_pos - x
-        x_relative_to_motor_2 = self.motor_2_pos - x
-
-        # calculate the distance from each motor to the x/y point
-        d1 = hypotenuse(x_relative_to_motor_1, y)
-        d2 = hypotenuse(x_relative_to_motor_2, y)
-
-        # calculate the angle between the d line and driver arm
-        inner_angle_1 = acos(
-            (self.driver**2 + d1**2 - self.follower**2) / (2 * self.driver * d1)
-        )
-        inner_angle_2 = acos(
-            (self.driver**2 + d2**2 - self.follower**2) / (2 * self.driver * d2)
-        )
-
-        # calculate the angle between the d line and the vertical
-        outer_angle_1 = -asin(x_relative_to_motor_1 / d1)
-        outer_angle_2 = -asin(x_relative_to_motor_2 / d1)
-
-        # calculate the sum of the angles in degrees
-        angle1 = degrees(outer_angle_1 - inner_angle_1)
-        angle2 = degrees(inner_angle_2 + outer_angle_2)
-
-        return (angle1 * self.angle_multiplier, angle2 * self.angle_multiplier)
+            y = 0
+    
+        # Calculate distance from each motor to the pen
+        # Motor 1 is at (motor_1_pos, 0), Motor 2 is at (motor_2_pos, 0)
+        dx1 = x - self.motor_1_pos
+        dy1 = y
+        r1 = hypotenuse(dx1, dy1)
+    
+        dx2 = x - self.motor_2_pos
+        dy2 = y
+        r2 = hypotenuse(dx2, dy2)
+    
+        # Use law of cosines to find the angle at each motor
+        # The triangle is formed by: motor, elbow, pen
+        # We know: motor to elbow = driver, elbow to pen = follower, motor to pen = r
+        # cos(angle) = (r^2 + driver^2 - follower^2) / (2 * r * driver)
+    
+        # Clamp the argument to [-1, 1] to avoid numerical issues with acos
+        cos_angle1 = (r1**2 + self.driver**2 - self.follower**2) / (2 * r1 * self.driver)
+        cos_angle1 = max(-1, min(1, cos_angle1))
+        angle1 = degrees(acos(cos_angle1))
+    
+        cos_angle2 = (r2**2 + self.driver**2 - self.follower**2) / (2 * r2 * self.driver)
+        cos_angle2 = max(-1, min(1, cos_angle2))
+        angle2 = degrees(acos(cos_angle2))
+    
+        return angle1, angle2
 
     def angles_to_xy(self, angle1, angle2):
         """Given the angle of each arm, return the x/y co-ordinates."""
-
-        angle1 = radians(angle1)
-        angle2 = radians(angle2)
-
-        # calculate the x position of the elbows
-        elbow_1_x = sin(angle1) * self.driver
-        elbow_2_x = sin(angle2) * self.driver
-
-        # calculate the y position of the elbows
-        elbow_1_y = cos(angle1) * self.driver
-        elbow_2_y = cos(angle2) * self.driver
-
-        motor_distance = self.motor_2_pos - self.motor_1_pos
-
-        # calculate x and y distances between the elbows
-        elbow_dx = motor_distance + elbow_2_x - elbow_1_x
-        elbow_dy = elbow_2_y - elbow_1_y
-
-        # calculate the length of the base of the top triangle
-        base_of_top_triangle = hypotenuse(elbow_dx, elbow_dy)
-
-        # calculate the angle at which the top triangle is tilted
-        if elbow_dx:
-            angle_of_base_of_top_triangle = atan(elbow_dy / elbow_dx)
-        elif elbow_dy:
-            angle_of_base_of_top_triangle = asin(
-                elbow_dy / hypotenuse(elbow_dx, elbow_dy)
-            )
-        else:
-            angle_of_base_of_top_triangle = 0
-
-        # calculate inner angles of the top triangle relative to its base
-        corner_of_top_triangle = acos((base_of_top_triangle / 2) / self.follower)
-
-        # calculate the x and y distances to the left elbow
-        x_to_elbow = (
-            cos(corner_of_top_triangle + angle_of_base_of_top_triangle) * self.follower
-        )
-        y_to_elbow = (
-            sin(corner_of_top_triangle + angle_of_base_of_top_triangle) * self.follower
-        )
-
-        x = elbow_1_x + x_to_elbow + self.motor_1_pos
-        y = elbow_1_y + y_to_elbow
-
+        # Initial guess: midpoint between motors at a reasonable height
+        x = (self.motor_1_pos + self.motor_2_pos) / 2
+        y = self.driver
+    
+        for _ in range(100):
+            computed_angle1, computed_angle2 = self.xy_to_angles(x, y)
+            error1 = computed_angle1 - angle1
+            error2 = computed_angle2 - angle2
+        
+            if abs(error1) < 0.001 and abs(error2) < 0.001:
+                break
+        
+            # Compute partial derivatives numerically
+            h = 0.01
+        
+            # Partial derivatives of angle1 with respect to x and y
+            angle1_at_x_plus_h, _ = self.xy_to_angles(x + h, y)
+            _, angle1_at_y_plus_h = self.xy_to_angles(x, y + h)
+            da1_dx = (angle1_at_x_plus_h - computed_angle1) / h
+            da1_dy = (angle1_at_y_plus_h - computed_angle1) / h
+        
+            # Partial derivatives of angle2 with respect to x and y
+            _, angle2_at_x_plus_h = self.xy_to_angles(x + h, y)
+            angle2_at_y_plus_h, _ = self.xy_to_angles(x, y + h)
+            da2_dx = (angle2_at_x_plus_h - computed_angle2) / h
+            da2_dy = (angle2_at_y_plus_h - computed_angle2) / h
+        
+            # Solve 2x2 linear system using Cramer's rule
+            # [da1_dx, da1_dy] [delta_x]   [error1]
+            # [da2_dx, da2_dy] [delta_y] = [error2]
+            det = da1_dx * da2_dy - da1_dy * da2_dx
+            if abs(det) < 1e-10:
+                break
+        
+            delta_x = (-error1 * da2_dy + error2 * da1_dy) / det
+            delta_y = (-error2 * da1_dx + error1 * da2_dx) / det
+        
+            x -= delta_x
+            y -= delta_y
+    
         return x, y
 
     def setup_turtle(self):
