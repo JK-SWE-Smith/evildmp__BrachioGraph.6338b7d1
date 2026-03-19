@@ -461,7 +461,7 @@ class Plotter:
 
             self.previous_pw_1 = pw_1
 
-            pw_1 = pw_1 + self.active_hysteresis_correction_1
+            pw_1 = pw_1 - self.active_hysteresis_correction_1
 
             self.angle_1 = angle_1
             self.angles_used_1.add(int(angle_1))
