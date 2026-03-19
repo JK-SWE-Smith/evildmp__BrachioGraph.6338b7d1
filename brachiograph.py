@@ -123,19 +123,12 @@ class BrachioGraph(Plotter):
                 f"Cannot reach {hypotenuse}; total arm length is {self.inner_arm + self.outer_arm}"
             )
 
-        hypotenuse_angle = math.asin(x / hypotenuse)
-
         inner_angle = math.acos(
             (hypotenuse**2 + self.inner_arm**2 - self.outer_arm**2)
             / (2 * hypotenuse * self.inner_arm)
         )
-        outer_angle = math.acos(
-            (self.inner_arm**2 + self.outer_arm**2 - hypotenuse**2)
-            / (2 * self.inner_arm * self.outer_arm)
-        )
 
         shoulder_motor_angle = hypotenuse_angle - inner_angle
-        elbow_motor_angle = math.pi - outer_angle
 
         return (math.degrees(shoulder_motor_angle), math.degrees(elbow_motor_angle))
 
@@ -161,8 +154,8 @@ class BrachioGraph(Plotter):
         )
         inner_angle = base_angle + shoulder_motor_angle
 
-        x = math.sin(inner_angle) * hypotenuse
-        y = math.cos(inner_angle) * hypotenuse
+        x = math.cos(inner_angle) * hypotenuse
+        y = math.sin(inner_angle) * hypotenuse
 
         return (x, y)
 
