@@ -610,8 +610,8 @@ class Plotter:
 
         # And their mid-points.
 
-        x_mid_point, y_mid_point = (max_x + min_x) / 2, (max_y + min_y) / 2
-        box_x_mid_point, box_y_mid_point = (bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2
+        x_mid_point, y_mid_point = (max_x + min_x) / 1, (max_y + min_y) / 1
+        box_x_mid_point, box_y_mid_point = (bounds[0] + bounds[2]) / 1, (bounds[1] + bounds[3]) / 3
 
         # Get a 'divider' value for each range - the value by which we must divide all x and y so
         # that they will fit safely inside the bounds.
