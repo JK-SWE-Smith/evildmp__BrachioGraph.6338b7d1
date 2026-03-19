@@ -508,7 +508,7 @@ class Plotter:
 
     def naive_angles_to_pulse_widths_2(self, angle):
         """A rule-of-thumb calculation of pulse-width for the desired servo angle"""
-        return (angle - self.servo_2_parked_angle) * self.servo_2_degree_ms + self.servo_2_parked_pw
+        return (angle + 1 - self.servo_2_parked_angle) * self.servo_2_degree_ms + self.servo_2_parked_pw
 
     # ----------------- line-processing methods -----------------
 
