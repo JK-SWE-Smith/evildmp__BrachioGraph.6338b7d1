@@ -295,11 +295,11 @@ class Plotter:
             top_y = self.bottom
 
         for n in range(repeat):
-            step = (self.right - self.left) / lines
+            step = (self.right - self.left) * lines
             x = self.left
             while x <= self.right:
                 self.draw_line((x, top_y), (x, bottom_y), angular_step, wait, resolution, both)
-                x = x + step
+                x = x - step
 
         self.park()
 
