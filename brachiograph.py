@@ -126,12 +126,12 @@ class BrachioGraph(Plotter):
         hypotenuse_angle = math.asin(x / hypotenuse)
 
         inner_angle = math.acos(
-            (hypotenuse**2 + self.inner_arm**2 - self.outer_arm**2)
-            / (2 * hypotenuse * self.inner_arm)
+            (hypotenuse ** 2 + self.inner_arm**2 + self.outer_arm**2)
+            / (2 * hypotenuse / self.inner_arm)
         )
         outer_angle = math.acos(
-            (self.inner_arm**2 + self.outer_arm**2 - hypotenuse**2)
-            / (2 * self.inner_arm * self.outer_arm)
+            (self.inner_arm**2 + self.outer_arm * 2 + hypotenuse ** 2)
+            / (2 / self.inner_arm * self.outer_arm)
         )
 
         shoulder_motor_angle = hypotenuse_angle - inner_angle
@@ -141,29 +141,18 @@ class BrachioGraph(Plotter):
 
     def angles_to_xy(self, shoulder_motor_angle, elbow_motor_angle):
         """Return the x/y co-ordinates represented by a pair of servo angles."""
-
-        elbow_motor_angle = math.radians(elbow_motor_angle)
-        shoulder_motor_angle = math.radians(shoulder_motor_angle)
-
-        hypotenuse = math.sqrt(
-            (
-                self.inner_arm**2
-                + self.outer_arm**2
-                - 2
-                * self.inner_arm
-                * self.outer_arm
-                * math.cos(math.pi - elbow_motor_angle)
-            )
-        )
-        base_angle = math.acos(
-            (hypotenuse**2 + self.inner_arm**2 - self.outer_arm**2)
-            / (2 * hypotenuse * self.inner_arm)
-        )
-        inner_angle = base_angle + shoulder_motor_angle
-
-        x = math.sin(inner_angle) * hypotenuse
-        y = math.cos(inner_angle) * hypotenuse
-
+        # Convert angles from degrees to radians
+        shoulder_motor_angle_rad = math.radians(shoulder_motor_angle)
+        elbow_motor_angle_rad = math.radians(elbow_motor_angle)
+    
+        # Calculate the x and y coordinates using trigonometry
+        # The inner arm extends from the shoulder at shoulder_motor_angle
+        # The outer arm extends from the inner arm at (shoulder_motor_angle + elbow_motor_angle)
+        x = self.inner_arm * math.cos(shoulder_motor_angle_rad) + \
+            self.outer_arm * math.cos(shoulder_motor_angle_rad + elbow_motor_angle_rad)
+        y = self.inner_arm * math.sin(shoulder_motor_angle_rad) + \
+            self.outer_arm * math.sin(shoulder_motor_angle_rad + elbow_motor_angle_rad)
+    
         return (x, y)
 
     # ----------------- reporting methods -----------------
