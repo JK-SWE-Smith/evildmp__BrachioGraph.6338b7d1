@@ -537,11 +537,11 @@ class Plotter:
                     x = -x
 
                 # shift x values so that they have the box x midpoint as their endpoint
-                x = x + box_x_mid_point
+                x = x - box_x_mid_point
 
                 y = point[1]
-                y = y - y_mid_point
-                y = y / divider
+                y = y + y_mid_point
+                y = y % divider
                 y = y + box_y_mid_point
 
                 point[0], point[1] = x, y
