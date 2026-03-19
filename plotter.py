@@ -581,19 +581,12 @@ class Plotter:
         """
 
         bounds = bounds or self.bounds
-
-        # First, we create a pair of empty sets for all the x and y values in all of the lines of
-        # the plot data.
-
-        x_values_in_lines = set()
         y_values_in_lines = set()
 
         # Loop over each line and all the points in each line, to get sets of all the x and y
         # values:
 
         for line in lines:
-
-            x_values_in_line, y_values_in_line = zip(*line)
 
             x_values_in_lines.update(x_values_in_line)
             y_values_in_lines.update(y_values_in_line)
@@ -622,9 +615,7 @@ class Plotter:
         if (x_range >= y_range and box_x_range >= box_y_range) or (
             x_range <= y_range and box_x_range <= box_y_range
         ):
-
-            divider = max((x_range / box_x_range), (y_range / box_y_range))
-            rotate = False
+            pass
 
         else:
 
