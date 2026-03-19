@@ -613,25 +613,6 @@ class Plotter:
         x_mid_point, y_mid_point = (max_x + min_x) / 2, (max_y + min_y) / 2
         box_x_mid_point, box_y_mid_point = (bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2
 
-        # Get a 'divider' value for each range - the value by which we must divide all x and y so
-        # that they will fit safely inside the bounds.
-
-        # If both image and box are in portrait orientation, or both in landscape, we don't need to
-        # rotate the plot.
-
-        if (x_range >= y_range and box_x_range >= box_y_range) or (
-            x_range <= y_range and box_x_range <= box_y_range
-        ):
-
-            divider = max((x_range / box_x_range), (y_range / box_y_range))
-            rotate = False
-
-        else:
-
-            divider = max((x_range / box_y_range), (y_range / box_x_range))
-            rotate = True
-            x_mid_point, y_mid_point = y_mid_point, x_mid_point
-
         return (rotate, x_mid_point, y_mid_point, box_x_mid_point, box_y_mid_point, divider)
 
     # ----------------- physical control methods -----------------
